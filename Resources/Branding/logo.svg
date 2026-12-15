@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>VOXYMY</title>
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0.1" x2="0" y2="0.9">
+      <stop offset="0" stop-color="#f1f4fa"/><stop offset="1" stop-color="#7d879b"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 14 L50 86 L90 14" fill="none" stroke="url(#silver)" stroke-width="13" stroke-linejoin="miter"/>
+  <path d="M4.00 50.00 L5.92 45.86 L7.83 42.00 L9.75 38.69 L11.67 36.14 L13.58 34.55 L15.50 34.00 L17.42 34.55 L19.33 36.14 L21.25 38.69 L23.17 42.00 L25.08 45.86 L27.00 50.00 L28.92 54.14 L30.83 58.00 L32.75 61.31 L34.67 63.86 L36.58 65.45 L38.50 66.00 L40.42 65.45 L42.33 63.86 L44.25 61.31 L46.17 58.00 L48.08 54.14 L50.00 50.00 L51.92 45.86 L53.83 42.00 L55.75 38.69 L57.67 36.14 L59.58 34.55 L61.50 34.00 L63.42 34.55 L65.33 36.14 L67.25 38.69 L69.17 42.00 L71.08 45.86 L73.00 50.00 L74.92 54.14 L76.83 58.00 L78.75 61.31 L80.67 63.86 L82.58 65.45 L84.50 66.00 L86.42 65.45 L88.33 63.86 L90.25 61.31 L92.17 58.00 L94.08 54.14 L96.00 50.00" fill="none" stroke="#2db4ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

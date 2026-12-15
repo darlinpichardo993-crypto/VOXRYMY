@@ -1,0 +1,13 @@
+VOXYMY - Professional Vocal Processing Suite
+Copyright (c) 2026 YMY Audio Engineering. All rights reserved.
+
+The VOXYMY source code in this repository is proprietary. No licence to use,
+copy, modify or distribute it is granted without written permission from
+YMY Audio Engineering.
+
+Third-party components keep their own licences:
+  * JUCE (https://juce.com)     - dual-licensed (AGPLv3 / commercial JUCE licences).
+                                  You must hold a licence that matches how you
+                                  distribute VOXYMY binaries. See README.md.
+  * Catch2 (test builds only)   - Boost Software License 1.0.
+  * Steinberg VST3 SDK          - bundled with JUCE; see JUCE's own licence notes.
