@@ -1,45 +1,40 @@
 # VOXYMY - Development status
 
-**Current stage: DSP implementation in progress.** The initial foundation remains intact. The latest commits add the first real-time tone modules, but this is not a finished vocal processor and must not yet be distributed as a completed product.
+**Current state: DSP prototypes integrated; not release-ready.** Recent commits added working first-pass audio algorithms for Dynamics, De-Esser, Space and FX and connected them to the serial chain. The code has not yet been compiled or listened to in a DAW. A module marked as integrated is not automatically production quality.
 
-## Implemented in source
+## Module status
 
-| Module | Status | Current behaviour |
+| Module | Source status | Known limitations |
 |---|---|---|
-| Global input/output gain and bypass | Implemented | Smoothed gain and click-free bypass from Stage 0 |
-| VOXY PREAMP | Initial DSP | Drive/character waveshaping and output trim |
-| VOXY EQ | Initial DSP | High-pass, four parametric bell bands and low-pass |
-| VOXY SATURATION | Initial DSP | Tape-like tanh / tube-like atan shaping, mix and output |
-| VOXY AIR | Initial DSP | High-shelf air/presence/brightness stage |
-| VOXY TUNE | Not implemented | Parameter surface only; no pitch detection or correction |
-| VOXY HARMONY | Not implemented | Parameter surface only; no generated harmony voices |
-| VOXY DYNAMICS | Not implemented | Compressor, gate and transient controls have no DSP yet |
-| VOXY DE-ESSER | Not implemented | No sibilance detector or gain reduction yet |
-| VOXY SPACE | Not implemented | No reverb/delay processing or tails yet |
-| VOXY FX | Not implemented | Chorus/doubler/telephone/radio/formant controls have no DSP yet |
-| VOXY ANALYZER | Not implemented | No FFT/spectrum display pipeline yet |
+| Global gain / bypass | Implemented foundation | Needs host/automation regression tests |
+| VOXY PREAMP | Initial DSP | Character models are simple waveshaping; smoothing and oversampling remain |
+| VOXY EQ | Initial DSP | Filter coefficients currently update per block; slope selector not yet implemented |
+| VOXY SATURATION | Initial DSP | Basic tanh/atan curves; oversampling and alias control remain |
+| VOXY AIR | Initial DSP | Basic high shelf; exciter control is not implemented |
+| VOXY DYNAMICS | First-pass DSP integrated | Compressor, gate and transient shaping are simplified; no dedicated detector/link modes or full smoothing |
+| VOXY DE-ESSER | First-pass DSP integrated | Basic high-frequency detector; split-band/wideband modes and listen calibration need work |
+| VOXY SPACE | First-pass DSP integrated | Algorithmic reverb and delay; predelay, tone filtering, proper ducking and tail reporting need work |
+| VOXY FX | First-pass DSP integrated | Chorus and telephone/radio coloration; doubler and formant shifting are not implemented |
+| VOXY TUNE | Not implemented | No pitch detector, scale correction or pitch shifter |
+| VOXY HARMONY | Not implemented | No generated harmony voices or formant-preserving pitch shifting |
+| VOXY ANALYZER | Not implemented | No FFT spectrum UI or lock-free spectrum transfer |
 
-The four tone modules are real audio processing, but they are an initial implementation: parameter smoothing, advanced filter slopes, oversampling, complete module tests and listening validation are still required. They are not being represented as production-ready.
+## Critical remaining work
 
-## Remaining engineering work
+1. **VOXY TUNE:** robust monophonic pitch tracking (voicing confidence, octave error rejection, low/high register support), key/scale note mapping, retune glide, humanize and vibrato preservation, formant-preserving pitch shifting, quality/latency modes and measured latency.
+2. **VOXY HARMONY:** two independent voices with diatonic note selection, voice-leading, pitch shifting, formant control, level/pan, latency alignment and stereo behavior.
+3. **Finish Dynamics / De-Esser / Space / FX:** parameter smoothing, correct mode handling, predelay, tone filters, feedback filtering, true doubler/formant algorithms, denormal safety, stable tails and CPU profiling.
+4. **Analyzer:** FFT windowing, lock-free audio-to-GUI data transfer, spectrum rendering and meter tests.
+5. **Core quality:** fix EQ coefficient changes without state discontinuities; implement all advertised controls; add automated impulse, sine, sweep, silence, denormal, mono/stereo, sample-rate and variable-block tests.
+6. **Product delivery:** factory/user presets, complete parameter-bound GUI, PDF manual, pluginval, MSVC build, Windows installer and validation in FL Studio 25.
 
-1. **VOXY TUNE:** monophonic vocal pitch detection, voiced/unvoiced confidence, scale/key quantisation, retune smoothing, humanize/vibrato preservation, formant-aware pitch shifting and selectable latency/quality modes.
-2. **VOXY HARMONY:** two independent pitch-shifted voices, diatonic interval mapping against the selected key/scale, level/pan/formant controls, voice-leading and latency compensation.
-3. **Dynamics / De-Esser:** real compressor with soft knee and mix, gate, transient shaping, split/wideband de-essing and listen mode.
-4. **Space / FX:** predelay + algorithmic reverb, tempo-synced delay, feedback filtering, ducking, chorus, doubler, telephone/radio filters and formant processing.
-5. **Analyzer:** lock-free audio-to-GUI spectrum/meter transfer with no allocations in the audio callback.
-6. **Product completion:** smoothing and denormal protection for every stage, bypass latency compensation, factory/user preset manager, complete PDF manual, GUI bindings, automated DSP tests, pluginval, Windows MSVC build and FL Studio 25 validation.
+## Verification
 
-## Verification status
+- Stage 0 previously passed 35 Catch2 cases and pluginval strictness 5, before the new DSP code was added.
+- The new CoreTone and Utility DSP files have **not been compiled or tested** in this environment.
+- No successful Windows GitHub Actions run or VST3/EXE artifact has been verified for the latest commits.
+- No claim is made that VOXYMY is production-ready. Do not use it on irreplaceable sessions until it has passed the full test matrix.
 
-- The Stage 0 Linux foundation previously passed 35 Catch2 cases and pluginval strictness 5.
-- The new tone-module commits have **not yet been compiled or tested** in this environment.
-- The Windows GitHub Actions workflow is present, but no run result or Windows artifact has been confirmed for these commits.
-- No Windows VST3 bundle or installer EXE is currently verified.
-- No claim is made that VOXYMY is ready for production or distribution.
+## Real-time and licensing requirements
 
-## Important technical / licensing notes
-
-- Real-time audio processing implementations must not allocate, lock, perform file/network I/O or call UI code.
-- Any pitch-shifting implementation must be measured for latency, artefacts, CPU and stability at supported sample rates and block sizes.
-- JUCE's licence terms must be checked before distributing closed-source binaries.
+Audio-thread code must not allocate, lock, perform I/O or call GUI code. Delay/reverb memory is allocated only in prepare(). All parameter changes must be smoothed where they can create discontinuities. Closed-source JUCE distribution requires a licence that permits the intended use; verify JUCE's current terms before release.
