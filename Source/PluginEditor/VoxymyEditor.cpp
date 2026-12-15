@@ -39,14 +39,13 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
     latencyLabel.setJustificationType (juce::Justification::centredRight);
     footerLabel.setJustificationType (juce::Justification::centredLeft);
 
-    constrainer.setSizeLimits (640, 389, 1520, 920);
-    constrainer.setFixedAspectRatio ((double) kDefaultWidth / (double) kDefaultHeight);
+    constrainer.setSizeLimits (820, 600, 1800, 1300);
     setConstrainer (&constrainer);
     setResizable (true, true);
 
     const int w = (int) processor.apvts.state.getProperty (state::kPropUiWidth, kDefaultWidth);
     const int h = (int) processor.apvts.state.getProperty (state::kPropUiHeight, kDefaultHeight);
-    setSize (juce::jlimit (640, 1520, w), juce::jlimit (389, 920, h));
+    setSize (juce::jlimit (820, 1800, w), juce::jlimit (600, 1300, h));
 
     constructing = false;
     timerCallback();
@@ -91,46 +90,31 @@ void VoxymyEditor::resized()
 {
     const float s = (float) getWidth() / (float) kDefaultWidth;
     auto area = getLocalBounds();
-
     area.removeFromTop ((int) (62.0f * s));
     bypassButton.setBounds (getWidth() - (int) (118.0f * s), (int) (16.0f * s), (int) (98.0f * s), (int) (30.0f * s));
 
-    auto footer = area.removeFromBottom ((int) (30.0f * s)).reduced ((int) (16.0f * s), 0);
+    auto footer = area.removeFromBottom ((int) (28.0f * s)).reduced ((int) (16.0f * s), 0);
     footerLabel.setBounds (footer.removeFromLeft (footer.getWidth() * 3 / 5));
     latencyLabel.setBounds (footer);
     footerLabel.setFont (theme::font (11.0f * s));
     latencyLabel.setFont (theme::font (11.0f * s));
 
-    area = area.reduced ((int) (16.0f * s), (int) (10.0f * s));
-    const int columnWidth = (int) (150.0f * s);
-    const int gap = (int) (14.0f * s);
+    auto globalStrip = area.removeFromTop ((int) (72.0f * s)).reduced ((int) (18.0f * s), (int) (5.0f * s));
+    const int knobW = (int) (150.0f * s);
+    inputKnob.setBounds (globalStrip.removeFromLeft (knobW));
+    inputMeterL.setBounds (globalStrip.removeFromLeft ((int) (14.0f * s)).reduced (1, 2));
+    inputMeterR.setBounds (globalStrip.removeFromLeft ((int) (14.0f * s)).reduced (1, 2));
+    outputKnob.setBounds (globalStrip.removeFromRight (knobW));
+    outputMeterR.setBounds (globalStrip.removeFromRight ((int) (14.0f * s)).reduced (1, 2));
+    outputMeterL.setBounds (globalStrip.removeFromRight ((int) (14.0f * s)).reduced (1, 2));
 
-    auto left = area.removeFromLeft (columnWidth);
-    area.removeFromLeft (gap);
-    auto right = area.removeFromRight (columnWidth);
-    area.removeFromRight (gap);
-
-    auto layoutColumn = [s] (juce::Rectangle<int> column, LevelMeter& meterA, LevelMeter& meterB, KnobWithLabel& knob)
-    {
-        auto meters = column.removeFromTop ((int) ((float) column.getHeight() * 0.50f));
-        const int meterWidth = (int) (20.0f * s);
-        const int centreGap = (int) (10.0f * s);
-        auto pair = meters.withSizeKeepingCentre (meterWidth * 2 + centreGap, meters.getHeight());
-        meterA.setBounds (pair.removeFromLeft (meterWidth));
-        pair.removeFromLeft (centreGap);
-        meterB.setBounds (pair.removeFromLeft (meterWidth));
-        knob.setBounds (column.reduced ((int) (6.0f * s), (int) (4.0f * s)));
-    };
-
-    layoutColumn (left,  inputMeterL,  inputMeterR,  inputKnob);
-    layoutColumn (right, outputMeterL, outputMeterR, outputKnob);
-    auto analyzerArea = area.removeFromBottom ((int) (82.0f * s));
-    analyzerView.setBounds (analyzerArea);
+    area = area.reduced ((int) (12.0f * s), (int) (4.0f * s));
     modulePanel.setBounds (area);
+    analyzerView.setVisible (false);
 
     if (! constructing)
     {
-        processor.apvts.state.setProperty (state::kPropUiWidth,  getWidth(),  nullptr);
+        processor.apvts.state.setProperty (state::kPropUiWidth, getWidth(), nullptr);
         processor.apvts.state.setProperty (state::kPropUiHeight, getHeight(), nullptr);
     }
 }
