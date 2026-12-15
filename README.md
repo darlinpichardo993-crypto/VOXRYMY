@@ -43,3 +43,6 @@ GitHub Actions workflow: https://github.com/darlinpichardo993-crypto/VOXRYMY/act
 ## Licensing
 
 JUCE is dual-licensed. Closed-source binary distribution requires a JUCE licence that permits the intended use. Check current JUCE terms before release.
+
+
+CI validation branch: Windows build and tests are being run against the current DSP implementation before merging.
