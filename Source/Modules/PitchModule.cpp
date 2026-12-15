@@ -11,6 +11,7 @@ float PitchModule::Shifter::process(float in,float ratio,float sr,float windowMs
 {
     if(ring.size()<8) return in;
     ring[write]=in;
+    if (std::abs(ratio-1.0f)<0.001f) { write=(write+1)%ring.size(); return in; }
     const float window=juce::jlimit(0.008f,0.040f,windowMs*0.001f)*sr;
     const float depth=juce::jmin(window*0.48f,(float)ring.size()*0.45f);
     phase+=(1.0f-ratio)/(juce::jmax(1.0f,depth));
@@ -91,7 +92,7 @@ float PitchModule::quantiseMidi(float midi) const noexcept
    if(x<0)continue; const int d=std::min((pc-x+12)%12,(x-pc+12)%12);
    if(d<dist){dist=d;best=x;}
  }
- return midi+(float)(((best-pc+6)%12+12)%12- (best-pc>6?12:0));
+ int delta=best-pc; if(delta>6)delta-=12; if(delta<-6)delta+=12;\n return midi+(float)delta;
 }
 float PitchModule::harmonySemitones(int idx,float midi) const noexcept
 {
