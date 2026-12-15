@@ -23,6 +23,9 @@ public:
             addAndMakeVisible (*b);
             moduleButtons.push_back (std::move (b));
         }
+        viewport.setViewedComponent (&content, false);
+        viewport.setScrollBarsShown (true, false);
+        addAndMakeVisible (viewport);
         selectModule (0);
     }
 
@@ -30,19 +33,20 @@ public:
     {
         auto area = getLocalBounds().reduced (8);
         auto nav = area.removeFromTop (34);
-        const int buttonWidth = juce::jmax (58, nav.getWidth() / (int) moduleButtons.size());
-        for (auto& b : moduleButtons) b->setBounds (nav.removeFromLeft (buttonWidth).reduced (2, 1));
+        const int buttonWidth = nav.getWidth() / (int) moduleButtons.size();
+        for (auto& b : moduleButtons) b->setBounds (nav.removeFromLeft (buttonWidth).reduced (1, 1));
         area.removeFromTop (8);
-
+        viewport.setBounds (area);
         const int columns = area.getWidth() >= 620 ? 3 : 2;
-        const int cellW = area.getWidth() / columns;
+        const int cellW = juce::jmax (1, area.getWidth() / columns);
         const int cellH = 104;
+        const int rows = (int) (controls.size() + (size_t) columns - 1) / columns;
+        content.setSize (area.getWidth(), juce::jmax (area.getHeight(), rows * cellH));
         for (size_t i = 0; i < controls.size(); ++i)
         {
             const int row = (int) i / columns;
             const int col = (int) i % columns;
-            controls[i]->setBounds (area.getX() + col * cellW + 3,
-                                    area.getY() + row * cellH + 3, cellW - 6, cellH - 6);
+            controls[i]->setBounds (col * cellW + 3, row * cellH + 3, cellW - 6, cellH - 6);
         }
     }
 
@@ -73,6 +77,9 @@ private:
             }
             else if (dynamic_cast<juce::AudioParameterChoice*> (&p) != nullptr)
             {
+                if (auto* cp = dynamic_cast<juce::AudioParameterChoice*> (&p))
+                    for (int i = 0; i < cp->choices.size(); ++i)
+                        choice.addItem (cp->choices[i], i + 1);
                 addAndMakeVisible (choice);
                 choice.setColour (juce::ComboBox::backgroundColourId, theme::navy950);
                 choice.setColour (juce::ComboBox::textColourId, theme::silverHi);
@@ -142,7 +149,7 @@ private:
                 if (belongsTo (p->paramID.getParamID(), selected))
                 {
                     auto c = std::make_unique<Control> (apvts, *p);
-                    addAndMakeVisible (*c);
+                    content.addAndMakeVisible (*c);
                     controls.push_back (std::move (c));
                 }
         resized();
@@ -151,6 +158,8 @@ private:
 
     juce::AudioProcessor& audioProcessor;
     juce::AudioProcessorValueTreeState& apvts;
+    juce::Viewport viewport;
+    juce::Component content;
     std::vector<std::unique_ptr<juce::TextButton>> moduleButtons;
     std::vector<std::unique_ptr<Control>> controls;
     int selected = -1;
