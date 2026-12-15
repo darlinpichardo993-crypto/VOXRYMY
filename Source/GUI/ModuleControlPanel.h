@@ -11,7 +11,7 @@ namespace vox
 class ModuleControlPanel final : public juce::Component
 {
 public:
-    explicit ModuleControlPanel (juce::AudioProcessorValueTreeState& state) : apvts (state)
+    ModuleControlPanel (juce::AudioProcessor& owner, juce::AudioProcessorValueTreeState& state) : audioProcessor (owner), apvts (state)
     {
         static const char* names[] = { "TUNE", "HARMONY", "PREAMP", "EQ", "DYNAMICS",
             "DE-ESSER", "SATURATION", "AIR", "SPACE", "FX", "ANALYZER" };
@@ -137,7 +137,7 @@ private:
             moduleButtons[(size_t) i]->setToggleState (i == selected, juce::dontSendNotification);
 
         controls.clear();
-        for (auto* base : apvts.processor.getParameters())
+        for (auto* base : audioProcessor.getParameters())
             if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (base))
                 if (belongsTo (p->paramID.getParamID(), selected))
                 {
@@ -149,6 +149,7 @@ private:
         repaint();
     }
 
+    juce::AudioProcessor& audioProcessor;
     juce::AudioProcessorValueTreeState& apvts;
     std::vector<std::unique_ptr<juce::TextButton>> moduleButtons;
     std::vector<std::unique_ptr<Control>> controls;
