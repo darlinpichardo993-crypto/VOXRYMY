@@ -26,7 +26,7 @@ private:
     std::vector<float> delayL, delayR;
     size_t delayWrite = 0;
     float lfoPhase = 0.0f;
-    juce::dsp::Reverb reverb;
+    juce::Reverb reverb;
 
     ParamRef dynEnable, compEnable, compThreshold, compRatio, compAttack, compRelease, compKnee, compMakeup, compMix;
     ParamRef gateEnable, gateThreshold, gateRange, gateAttack, gateRelease, transEnable, transAttack, transSustain;
