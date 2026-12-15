@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "GUI/ChainStatusPanel.h"
+#include "GUI/AnalyzerView.h"
 #include "GUI/KnobWithLabel.h"
 #include "GUI/LevelMeter.h"
 #include "GUI/VoxymyLookAndFeel.h"
@@ -36,6 +37,7 @@ private:
 
     LevelMeter inputMeterL, inputMeterR, outputMeterL, outputMeterR;
     ChainStatusPanel chainPanel;
+    AnalyzerView analyzerView;
     juce::Label latencyLabel, footerLabel;
 
     juce::ComponentBoundsConstrainer constrainer;
