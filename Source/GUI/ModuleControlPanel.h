@@ -158,8 +158,8 @@ private:
 
     juce::AudioProcessor& audioProcessor;
     juce::AudioProcessorValueTreeState& apvts;
-    juce::Viewport viewport;
     juce::Component content;
+    juce::Viewport viewport;
     std::vector<std::unique_ptr<juce::TextButton>> moduleButtons;
     std::vector<std::unique_ptr<Control>> controls;
     int selected = -1;
