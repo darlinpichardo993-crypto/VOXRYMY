@@ -114,8 +114,8 @@ class ModuleControlPanel final : public juce::Component
         }
         juce::String titleText;
         juce::Label title;
-        juce::Viewport viewport;
         juce::Component content;
+        juce::Viewport viewport;
         std::vector<std::unique_ptr<ParameterControl>> controls;
     };
 
@@ -152,7 +152,7 @@ public:
     {
         viewport.setBounds (getLocalBounds().reduced (8));
         const int gap = 9;
-        const int columns = getWidth() >= 900 ? 3 : 2;
+        const int columns = getWidth() >= 1100 ? 4 : (getWidth() >= 760 ? 3 : 2);
         const int cardW = (viewport.getWidth() - gap * (columns - 1)) / columns;
         const int cardH = 205;
         const int rows = (int) (cards.size() + (size_t) columns - 1) / columns;
