@@ -13,6 +13,12 @@ void setParam (VoxymyProcessor& p, const char* id, float normalised)
         parameter->setValueNotifyingHost (normalised);
 }
 
+void setActualParam (VoxymyProcessor& p, const char* id, float actual)
+{
+    if (auto* parameter = p.apvts.getParameter (id))
+        parameter->setValueNotifyingHost (parameter->convertTo0to1 (actual));
+}
+
 float peakOf (const juce::AudioBuffer<float>& b)
 {
     return b.getMagnitude (0, 0, b.getNumSamples());
@@ -25,8 +31,14 @@ TEST_CASE ("VOXY DYNAMICS applies real gain reduction to sustained material", "[
     p.prepareToPlay (48000.0, 512);
     setParam (p, pid::dynEnable, 1.0f);
     setParam (p, pid::compEnable, 1.0f);
-    setParam (p, pid::compThreshold, 0.25f); // normalised minimum-to-maximum range
-    setParam (p, pid::compRatio, 0.75f);
+    setActualParam (p, pid::compThreshold, -18.0f);
+    setActualParam (p, pid::compRatio, 8.0f);
+    setActualParam (p, pid::compAttack, 0.1f);
+    setActualParam (p, pid::compKnee, 0.0f);
+    setActualParam (p, pid::compMix, 100.0f);
+    REQUIRE (p.apvts.getRawParameterValue (pid::dynEnable)->load() >= 0.5f);
+    REQUIRE (p.apvts.getRawParameterValue (pid::compEnable)->load() >= 0.5f);
+    REQUIRE (p.apvts.getRawParameterValue (pid::compThreshold)->load() == Catch::Approx (-18.0f).margin (0.1f));
     juce::AudioBuffer<float> b (2, 4096);
     for (int ch=0; ch<2; ++ch)
         for (int i=0; i<b.getNumSamples(); ++i) b.setSample (ch, i, 0.8f);
