@@ -14,7 +14,7 @@ float PitchModule::Shifter::process(float in,float ratio,float sr,float windowMs
     if (std::abs(ratio-1.0f)<0.001f) { write=(write+1)%ring.size(); return in; }
     const float window=juce::jlimit(0.008f,0.040f,windowMs*0.001f)*sr;
     const float depth=juce::jmin(window*0.48f,(float)ring.size()*0.45f);
-    phase+=(1.0f-ratio)/(juce::jmax(1.0f,depth));
+    phase+=(1.0f-ratio)/(juce::jmax(1.0f,depth*0.75f));
     while(phase<0.0f) phase+=1.0f;
     while(phase>=1.0f) phase-=1.0f;
     const float p1=phase, p2=std::fmod(phase+0.5f,1.0f);
@@ -52,13 +52,13 @@ void PitchModule::prepare(const ProcessSetup& s)
 void PitchModule::reset() noexcept
 {
  std::fill(analysis.begin(),analysis.end(),0.0f); analysisWrite=0; analysisCount=0;
- tuneShift.reset();voice1.reset();voice2.reset();detectedMidi=smoothedMidi=60.0f;
+ tuneShift.reset();voice1.reset();voice2.reset();detectedMidi=smoothedMidi=60.0f;vibratoPhase=0.0f;
 }
 float PitchModule::detectPitch() noexcept
 {
  const int n=(int)analysis.size();
  if(analysisCount<n/2) return detectedMidi;
- const int minLag=(int)(sampleRate/1000.0), maxLag=juce::jmin(n/2-1,(int)(sampleRate/65.0));
+ const int range=tuneVocalRange.getIndex();\n const float minHz=range==0?65.0f:(range==1?90.0f:140.0f);\n const float maxHz=range==0?350.0f:(range==1?650.0f:1000.0f);\n const int minLag=juce::jmax(2,(int)(sampleRate/maxHz)), maxLag=juce::jmin(n/2-1,(int)(sampleRate/minHz));
  float best=-1.0f; int bestLag=0;
  for(int lag=minLag;lag<=maxLag;++lag)
  {
@@ -116,7 +116,7 @@ void PitchModule::process(juce::AudioBuffer<float>& b,const BlockContext&) noexc
  }
  const float detected=detectPitch();
  const float retune=juce::jlimit(0.0f,400.0f,tuneRetuneSpeed.get());
- const float smooth=std::exp(-(float)n/(juce::jmax(1.0f,(float)sampleRate*(retune*0.001f+0.005f))));
+ const float humanize=tuneHumanize.get()*0.01f;\n const float smooth=std::exp(-(float)n/(juce::jmax(1.0f,(float)sampleRate*(retune*0.001f+0.005f+humanize*0.12f))));
  smoothedMidi=smooth*smoothedMidi+(1.0f-smooth)*detected;
  if(moduleId==ModuleId::Tune)
  {
@@ -141,7 +141,7 @@ void PitchModule::process(juce::AudioBuffer<float>& b,const BlockContext&) noexc
    const float v1=harmV1Enable.getBool()?voice1.process(mono,ratio1,(float)sampleRate,28.0f)*l1:0.0f;
    const float v2=harmV2Enable.getBool()?voice2.process(mono,ratio2,(float)sampleRate,32.0f)*l2:0.0f;
    if(chs==1)b.addSample(0,i,v1+v2);
-   else { b.addSample(0,i,v1*(1.0f-p1)+v2*(1.0f-p2)); b.addSample(1,i,v1*p1+v2*p2); }
+   else { b.addSample(0,i,v1*l1L+v2*l2L); b.addSample(1,i,v1*l1R+v2*l2R); }
  }
 }
 } // namespace vox
