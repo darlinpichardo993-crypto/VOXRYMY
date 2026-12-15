@@ -38,7 +38,8 @@ void CoreToneModule::Biquad::peak (double sr, float f, float q, float db) noexce
 void CoreToneModule::Biquad::highShelf (double sr, float f, float db) noexcept
 {
     const float A=std::pow(10.0f,db/40.0f), w=2.0f*pi*safeFrequency(f,sr)/(float)sr;
-    const float c=std::cos(w), s=std::sin(w), alpha=s*0.5f*std::sqrt(2.0f);
+    const float c=std::cos(w), s=std::sin(w);
+    const float alpha=0.5f*s*std::sqrt(2.0f*(A+1.0f/A));
     const float beta=2.0f*std::sqrt(A)*alpha, a0=(A+1.0f)-(A-1.0f)*c+beta;
     b0=A*((A+1.0f)+(A-1.0f)*c+beta)/a0;
     b1=-2.0f*A*((A-1.0f)+(A+1.0f)*c)/a0;
@@ -49,8 +50,12 @@ void CoreToneModule::Biquad::highShelf (double sr, float f, float db) noexcept
 float CoreToneModule::Biquad::tick (float x) noexcept
 {
     const float y=b0*x+z1;
-    z1=b1*x-a1*y+z2; z2=b2*x-a2*y;
-    return std::isfinite(y) ? y : 0.0f;
+    const float safeY=std::isfinite(y) ? juce::jlimit(-32.0f,32.0f,y) : 0.0f;
+    z1=juce::jlimit(-64.0f,64.0f,b1*x-a1*safeY+z2);
+    z2=juce::jlimit(-64.0f,64.0f,b2*x-a2*safeY);
+    if (!std::isfinite(z1)) z1=0.0f;
+    if (!std::isfinite(z2)) z2=0.0f;
+    return safeY;
 }
 
 CoreToneModule::CoreToneModule (ModuleId m, juce::AudioProcessorValueTreeState& s)
