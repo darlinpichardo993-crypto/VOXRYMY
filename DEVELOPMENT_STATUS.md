@@ -26,7 +26,7 @@ The module factory now creates PitchModule for Tune/Harmony and AnalyzerModule f
 ## Important limitations
 
 - Tune/Harmony use a lightweight autocorrelation detector and modulated delay-line pitch shifter. This is an initial real-time algorithm, **not** a formant-preserving studio-grade pitch-shifting engine. Artifacts, octave errors and latency must be measured and improved.
-- The current pitch code does not yet implement the advertised humanize, vibrato-depth/rate, vocal-range or per-voice formant controls.
+- Tune humanize, vibrato depth/rate and vocal-range selection are now wired into the initial DSP. Per-voice formant controls are still not implemented; formant-preserving pitch shifting remains a release blocker.
 - Analyzer currently analyzes the post-chain signal. The Input/Output source parameter is not yet used to select a different tap.
 - Some registered controls in other modules are still not fully implemented. See source before relying on any specific knob.
 - The recent tests are not evidence of a passing build until the Windows workflow completes successfully.
