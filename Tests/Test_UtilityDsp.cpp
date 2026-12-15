@@ -38,7 +38,7 @@ TEST_CASE ("VOXY DYNAMICS applies real gain reduction to sustained material", "[
     setActualParam (p, pid::compMix, 100.0f);
     REQUIRE (p.apvts.getRawParameterValue (pid::dynEnable)->load() >= 0.5f);
     REQUIRE (p.apvts.getRawParameterValue (pid::compEnable)->load() >= 0.5f);
-    REQUIRE (p.apvts.getRawParameterValue (pid::compThreshold)->load() == Catch::Approx (-18.0f).margin (0.1f));
+    REQUIRE (std::abs (p.apvts.getRawParameterValue (pid::compThreshold)->load() + 18.0f) < 0.1f);
     juce::AudioBuffer<float> b (2, 4096);
     for (int ch=0; ch<2; ++ch)
         for (int i=0; i<b.getNumSamples(); ++i) b.setSample (ch, i, 0.8f);
