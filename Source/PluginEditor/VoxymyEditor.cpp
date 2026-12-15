@@ -14,7 +14,7 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
       inputKnob  (p.apvts, pid::globalInputGain,  "INPUT",  " dB"),
       outputKnob (p.apvts, pid::globalOutputGain, "OUTPUT", " dB"),
       bypassAttachment (p.apvts, pid::globalBypass, bypassButton),
-      chainPanel (p.getModuleChain()),
+      modulePanel (p, p.apvts),
       analyzerView (dynamic_cast<const AnalyzerModule*> (p.getModuleChain().find (ModuleId::Analyzer)))
 {
     setLookAndFeel (&lookAndFeel);
@@ -27,7 +27,7 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
     for (auto* m : { &inputMeterL, &inputMeterR, &outputMeterL, &outputMeterR })
         addAndMakeVisible (m);
 
-    addAndMakeVisible (chainPanel);
+    addAndMakeVisible (modulePanel);
     addAndMakeVisible (analyzerView);
 
     for (auto* l : { &latencyLabel, &footerLabel })
@@ -126,7 +126,7 @@ void VoxymyEditor::resized()
     layoutColumn (right, outputMeterL, outputMeterR, outputKnob);
     auto analyzerArea = area.removeFromBottom ((int) (82.0f * s));
     analyzerView.setBounds (analyzerArea);
-    chainPanel.setBounds (area);
+    modulePanel.setBounds (area);
 
     if (! constructing)
     {
