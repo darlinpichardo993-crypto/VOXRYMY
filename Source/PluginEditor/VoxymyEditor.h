@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "GUI/ChainStatusPanel.h"
+#include "GUI/ModuleControlPanel.h"
 #include "GUI/AnalyzerView.h"
 #include "GUI/KnobWithLabel.h"
 #include "GUI/LevelMeter.h"
@@ -36,7 +36,7 @@ private:
     juce::AudioProcessorValueTreeState::ButtonAttachment bypassAttachment;
 
     LevelMeter inputMeterL, inputMeterR, outputMeterL, outputMeterR;
-    ChainStatusPanel chainPanel;
+    ModuleControlPanel modulePanel;
     AnalyzerView analyzerView;
     juce::Label latencyLabel, footerLabel;
 
