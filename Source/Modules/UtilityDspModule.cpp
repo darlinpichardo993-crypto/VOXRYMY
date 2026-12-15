@@ -46,8 +46,6 @@ void UtilityDspModule::prepare (const ProcessSetup& s)
     sampleRate = juce::jmax (8000.0, s.sampleRate);
     const size_t capacity = (size_t) std::ceil (sampleRate * 2.1);
     delayL.assign (capacity, 0.0f); delayR.assign (capacity, 0.0f); delayWrite = 0;
-    juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) juce::jmax (1, s.maxBlockSize), 2 };
-    reverb.prepare (spec);
     reset();
 }
 void UtilityDspModule::reset() noexcept
