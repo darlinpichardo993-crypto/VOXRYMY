@@ -11,7 +11,7 @@ class ModuleControlPanel final : public juce::Component
     struct ParameterControl final : juce::Component
     {
         ParameterControl (juce::AudioProcessorValueTreeState& state, juce::RangedAudioParameter& p)
-            : id (p.paramID.getParamID())
+            : id (p.paramID)
         {
             name.setText (p.getName (48), juce::dontSendNotification);
             name.setColour (juce::Label::textColourId, theme::silverMid);
