@@ -34,8 +34,10 @@ class ModuleControlPanel final : public juce::Component
             }
             else
             {
-                slider.setSliderStyle (juce::Slider::LinearHorizontal);
-                slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 66, 19);
+                slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+                slider.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f,
+                                            juce::MathConstants<float>::pi * 2.75f, true);
+                slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 64, 17);
                 slider.setColour (juce::Slider::trackColourId, theme::accent);
                 slider.setColour (juce::Slider::thumbColourId, theme::silverHi);
                 slider.setColour (juce::Slider::textBoxTextColourId, theme::silverHi);
@@ -46,12 +48,12 @@ class ModuleControlPanel final : public juce::Component
         }
         void resized() override
         {
-            auto r = getLocalBounds().reduced (4, 2);
-            name.setBounds (r.removeFromLeft (104));
-            r.removeFromLeft (5);
-            if (buttonAttachment) toggle.setBounds (r.removeFromRight (54));
-            else if (comboAttachment) combo.setBounds (r);
-            else slider.setBounds (r);
+            auto r = getLocalBounds().reduced (3, 2);
+            name.setJustificationType (juce::Justification::centred);
+            name.setBounds (r.removeFromTop (23));
+            if (buttonAttachment) toggle.setBounds (r.reduced (5, 8));
+            else if (comboAttachment) combo.setBounds (r.reduced (2, 9));
+            else slider.setBounds (r.reduced (2, 0));
         }
         juce::String id;
         juce::Label name;
@@ -98,9 +100,17 @@ class ModuleControlPanel final : public juce::Component
             title.setBounds (r.removeFromTop (24));
             r.removeFromTop (3);
             viewport.setBounds (r);
-            content.setSize (r.getWidth(), juce::jmax (r.getHeight(), (int) controls.size() * 29));
+            const int columns = 3;
+            const int cellW = juce::jmax (1, r.getWidth() / columns);
+            const int cellH = 76;
+            const int rows = (int) (controls.size() + 2) / columns;
+            content.setSize (r.getWidth(), juce::jmax (r.getHeight(), rows * cellH));
             for (size_t i = 0; i < controls.size(); ++i)
-                controls[i]->setBounds (0, (int) i * 29, content.getWidth(), 29);
+            {
+                const int row = (int) i / columns;
+                const int col = (int) i % columns;
+                controls[i]->setBounds (col * cellW, row * cellH, cellW, cellH);
+            }
         }
         void paint (juce::Graphics& g) override
         {
