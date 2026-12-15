@@ -92,7 +92,8 @@ float PitchModule::quantiseMidi(float midi) const noexcept
    if(x<0)continue; const int d=std::min((pc-x+12)%12,(x-pc+12)%12);
    if(d<dist){dist=d;best=x;}
  }
- int delta=best-pc; if(delta>6)delta-=12; if(delta<-6)delta+=12;\n return midi+(float)delta;
+ int delta=best-pc; if(delta>6)delta-=12; if(delta<-6)delta+=12;
+ return midi+(float)delta;
 }
 float PitchModule::harmonySemitones(int idx,float midi) const noexcept
 {
