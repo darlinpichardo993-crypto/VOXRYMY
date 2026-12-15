@@ -133,14 +133,15 @@ public:
             { "VOXY SATURATION", { "sat_", nullptr } },
             { "VOXY AIR",        { "air_", nullptr } },
             { "VOXY SPACE",      { "space_", "reverb_", "delay_", "duck_", nullptr } },
-            { "VOXY FX",         { "fx_", "chorus_", "doubler_", "telephone_", "radio_", "formant_" } }
+            { "VOXY FX",         { "fx_", "chorus_", "doubler_", "telephone_", "radio_" } },
+            { "VOXY ANALYZER",   { "analyzer_", nullptr } }
         };
         for (const auto& spec : specs)
         {
             juce::StringArray prefixes;
             for (auto* prefix : spec.prefixes) { if (prefix == nullptr) break; prefixes.add (prefix); }
             auto card = std::make_unique<ModuleCard> (processor, state, spec.title, prefixes);
-            addAndMakeVisible (*card);
+            content.addAndMakeVisible (*card);
             cards.push_back (std::move (card));
         }
         viewport.setViewedComponent (&content, false);
