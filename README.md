@@ -2,10 +2,13 @@
 
 **YMY Audio Engineering** - JUCE 8 / C++20 / CMake - Windows x64 VST3 (target host: FL Studio 25).
 
-> **Development status: DSP prototypes integrated, not release-ready.** Preamp, EQ, Saturation, Air, Dynamics, De-Esser, Space and some FX processing have first-pass source implementations. VOXY TUNE, VOXY HARMONY and VOXY ANALYZER remain unimplemented. The recent DSP commits have not yet been compiled or validated in a DAW. Read DEVELOPMENT_STATUS.md for exact limitations.
+> **Development status: first-pass DSP integrated, not release-ready.** VOXY TUNE, VOXY HARMONY and VOXY ANALYZER now have source implementations and are connected to the chain. Their latest commits have not yet been compiled or validated in FL Studio. Read DEVELOPMENT_STATUS.md for limitations and verification status.
 
-## First-pass DSP source
+## DSP modules
 
+- **VOXY TUNE:** monophonic autocorrelation pitch tracking, key/scale note selection and delay-line pitch correction.
+- **VOXY HARMONY:** two pitch-shifted voices with interval, level and stereo pan controls.
+- **VOXY ANALYZER:** FFT-based 64-band live spectrum display.
 - **VOXY PREAMP:** drive/character waveshaping and output trim.
 - **VOXY EQ:** high-pass, four parametric bands and low-pass.
 - **VOXY SATURATION:** tanh/atan waveshaping with mix and output.
@@ -15,7 +18,7 @@
 - **VOXY SPACE:** algorithmic reverb and tempo-aware delay.
 - **VOXY FX:** chorus and telephone/radio coloration.
 
-These are first-pass algorithms, not final production-grade implementations. Some registered controls are not yet fully implemented. TUNE/HARMONY/ANALYZER are not yet functional. Do not treat this repository as a finished product.
+These are first-pass implementations, not a claim of studio-grade or production-ready performance. Tune/Harmony currently use a lightweight delay-line shifter and do not yet provide formant preservation. Some advertised controls remain incomplete. No current Windows build or installer is verified.
 
 ## Build on Windows
 
