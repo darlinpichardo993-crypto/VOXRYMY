@@ -1,73 +1,45 @@
 # VOXYMY - Development status
 
-**Current stage: 0 - Foundation (verified on Linux; Windows build NOT yet verified).**
-Last updated: 2026-12-15. Waiting for approval before Stage 1.
+**Current stage: DSP implementation in progress.** The initial foundation remains intact. The latest commits add the first real-time tone modules, but this is not a finished vocal processor and must not yet be distributed as a completed product.
 
-## 1. Implemented AND tested (Linux, GCC 13.3, Debug and Release)
+## Implemented in source
 
-| Area | What exists | Evidence |
+| Module | Status | Current behaviour |
 |---|---|---|
-| Parameters | 117 parameters, 12 groups, stable IDs, ranges, defaults, version hint 1 | `[parameters]` tests: unique/well-formed IDs, defaults legal, APVTS starts at defaults, value text non-empty, golden ID list |
-| State | Versioned XML state, validation, defaults for missing IDs, unknown IDs ignored, newer-version tolerant, UI size persisted | `[state]` tests incl. hostile values (NaN/inf/out of range/garbage), round trip, save->load->save identical, restore during playback |
-| Input / output gain | Smoothed (30 ms linear ramp), +/-24 dB | dB accuracy, monotonic ramp without steps, target reached |
-| Bypass | 15 ms click-free crossfade, bit-exact when engaged, works via parameter and `processBlockBypassed` | `[audio]` bypass tests |
-| Pass-through | Bit-exact at unity | 44.1/48/88.2/96 kHz x blocks of 1, 7-1024 mixed, 64, 480, 512, 4096 |
-| Mono / stereo | mono->mono, stereo->stereo only | layout acceptance tests + mono processing test |
-| Robustness | Oversized host blocks, re-prepare at other rates/sizes, random automation of every parameter | `[audio]`, `[automation]` tests |
-| Real-time safety (allocation) | Zero heap allocations in `processBlock` / `processBlockBypassed`, incl. automation and bypass changes | `[realtime]` test counting global `operator new` |
-| Latency framework | Chain sums module latency; processor publishes it atomically; message thread reports to host; 0 samples in all modes today | `[latency]`, `[modules]` tests (mock module with latency) |
-| Module architecture | `ProcessorModule`, `ModuleChain`, factory, 11 module IDs in signal order | `[modules]` tests |
-| Meters | Lock-free peak transfer to GUI | `[meters]` test |
-| Editor | Opens, timer runs, resizes (aspect-locked), size persists | `[gui]` smoke test under Xvfb |
-| Test harness | Signal generators, measurements, runner, allocation guard - all self-tested | `[harness]` tests |
-| Plugin validity | `pluginval` strictness 5: **SUCCESS** (Linux VST3, Debug and Release builds) | see section 4 |
+| Global input/output gain and bypass | Implemented | Smoothed gain and click-free bypass from Stage 0 |
+| VOXY PREAMP | Initial DSP | Drive/character waveshaping and output trim |
+| VOXY EQ | Initial DSP | High-pass, four parametric bell bands and low-pass |
+| VOXY SATURATION | Initial DSP | Tape-like tanh / tube-like atan shaping, mix and output |
+| VOXY AIR | Initial DSP | High-shelf air/presence/brightness stage |
+| VOXY TUNE | Not implemented | Parameter surface only; no pitch detection or correction |
+| VOXY HARMONY | Not implemented | Parameter surface only; no generated harmony voices |
+| VOXY DYNAMICS | Not implemented | Compressor, gate and transient controls have no DSP yet |
+| VOXY DE-ESSER | Not implemented | No sibilance detector or gain reduction yet |
+| VOXY SPACE | Not implemented | No reverb/delay processing or tails yet |
+| VOXY FX | Not implemented | Chorus/doubler/telephone/radio/formant controls have no DSP yet |
+| VOXY ANALYZER | Not implemented | No FFT/spectrum display pipeline yet |
 
-## 2. NOT implemented (placeholders only - they pass audio through untouched)
+The four tone modules are real audio processing, but they are an initial implementation: parameter smoothing, advanced filter slopes, oversampling, complete module tests and listening validation are still required. They are not being represented as production-ready.
 
-All eleven DSP modules: Voxy Tune (Stage 5), Harmony (6), Preamp/EQ/Saturation/Air (2), Dynamics/De-Esser (3),
-Space/FX (4), Analyzer (7). Their parameters are registered and automatable but **have no effect yet**;
-in particular `global_latency_mode` currently changes nothing audible and nothing about latency.
-Also missing: factory/user presets and preset manager (data-model constants only), PDF manual (Stage 8).
+## Remaining engineering work
 
-## 3. Written but UNVERIFIED (could not be run in this environment)
+1. **VOXY TUNE:** monophonic vocal pitch detection, voiced/unvoiced confidence, scale/key quantisation, retune smoothing, humanize/vibrato preservation, formant-aware pitch shifting and selectable latency/quality modes.
+2. **VOXY HARMONY:** two independent pitch-shifted voices, diatonic interval mapping against the selected key/scale, level/pan/formant controls, voice-leading and latency compensation.
+3. **Dynamics / De-Esser:** real compressor with soft knee and mix, gate, transient shaping, split/wideband de-essing and listen mode.
+4. **Space / FX:** predelay + algorithmic reverb, tempo-synced delay, feedback filtering, ducking, chorus, doubler, telephone/radio filters and formant processing.
+5. **Analyzer:** lock-free audio-to-GUI spectrum/meter transfer with no allocations in the audio callback.
+6. **Product completion:** smoothing and denormal protection for every stage, bypass latency compensation, factory/user preset manager, complete PDF manual, GUI bindings, automated DSP tests, pluginval, Windows MSVC build and FL Studio 25 validation.
 
-- **MSVC / Windows build** of the plugin and tests. Code avoids compiler-specific constructs and builds
-  warning-free with GCC at `-Wall -Wextra -Wpedantic -Wshadow -Wsign-conversion`, but MSVC has not compiled it.
-- **`VOXYMY.vst3` for Windows and loading in FL Studio 25.** Only a Linux VST3 was built and validated.
-- **Inno Setup script** `Installer/VOXYMY.iss` and `VOXYMY_Setup.exe` (Inno Setup is not available here).
-- **GitHub Actions workflows** (YAML syntax checked; never executed). pluginval download URLs and the
-  `choco install innosetup` step are untested on the runner.
-- `pluginval` on Windows; AddressSanitizer/UBSan/ThreadSanitizer runs; CPU benchmarks; long soak tests.
-- Real-time safety beyond allocation (locks/blocking) is by code review only - there is no automated lock detector.
-- Visual quality of the editor on Windows (only rendered under Xvfb; not inspected by eye).
+## Verification status
 
-## 4. Verification report (actual results)
+- The Stage 0 Linux foundation previously passed 35 Catch2 cases and pluginval strictness 5.
+- The new tone-module commits have **not yet been compiled or tested** in this environment.
+- The Windows GitHub Actions workflow is present, but no run result or Windows artifact has been confirmed for these commits.
+- No Windows VST3 bundle or installer EXE is currently verified.
+- No claim is made that VOXYMY is ready for production or distribution.
 
-| Check | Result |
-|---|---|
-| Configure (CMake 3.28, Ninja, GCC 13.3), JUCE 8.0.12 + Catch2 3.7.1 via FetchContent | OK |
-| Build `VOXYMY_VST3` + `VoxymyTests`, Debug | OK, 0 warnings in project sources |
-| Build `VOXYMY_VST3` + `VoxymyTests`, Release | OK |
-| Unit tests, Debug | **35 / 35 cases passed, 58,929 assertions** |
-| Unit tests, Release (and via `ctest`) | **35 / 35 passed** |
-| pluginval 1.x, strictness 5, in-process: Debug VST3 | SUCCESS |
-| pluginval, strictness 5: Release VST3 | SUCCESS |
-| Mutation check (deliberate heap allocation + wrong gain in the processor) | Tests failed as intended; code restored and re-verified |
+## Important technical / licensing notes
 
-Defects found and fixed during Stage 0: missing `C` language in CMake project (JUCE needs it), invalid bundle ID
-(spaces), `JUCE_MODAL_LOOPS_PERMITTED` conflicting with the GUI test, and three bugs in my own tests
-(loose gain bound, exact float comparisons, an allocation self-test the Release optimiser removed).
-
-## 5. Known limitations / risks
-
-- Bypass dry path is not latency-compensated (irrelevant at 0 latency; must be fixed with Stage 5).
-- `getTailLengthSeconds()` returns 0 until Voxy Space exists.
-- Per-sample `SmoothedValue` gain is scalar code; fine now, revisit if profiling asks.
-- JUCE licence: you need a JUCE licence matching how you distribute (see README).
-- Fixed-size VST3 parameter count (117) is well within host limits but every new module adds more.
-
-## 6. Proposed Stage 1 (awaiting your approval)
-
-DSP core: shared biquad/filter primitives, envelope followers, oversampling helper, parameter-to-DSP smoothing
-helpers, dB/frequency utilities, latency-compensated bypass delay, and unit tests with frequency-response and
-THD measurement tools in the harness - no audible module yet.
+- Real-time audio processing implementations must not allocate, lock, perform file/network I/O or call UI code.
+- Any pitch-shifting implementation must be measured for latency, artefacts, CPU and stability at supported sample rates and block sizes.
+- JUCE's licence terms must be checked before distributing closed-source binaries.
