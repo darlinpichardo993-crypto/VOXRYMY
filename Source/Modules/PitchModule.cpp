@@ -59,7 +59,7 @@ PitchModule::PitchModule (ModuleId m, juce::AudioProcessorValueTreeState& s)
       tuneEnable (s, pid::tuneEnable), tuneKey (s, pid::tuneKey), tuneScale (s, pid::tuneScale),
       tuneRetuneSpeed (s, pid::tuneRetuneSpeed), tuneAmount (s, pid::tuneAmount), tuneHumanize (s, pid::tuneHumanize),
       tuneVibratoDepth (s, pid::tuneVibratoDepth), tuneVibratoRate (s, pid::tuneVibratoRate), tuneVocalRange (s, pid::tuneVocalRange),
-      harmEnable (s, pid::harmEnable), harmMode (s, pid::harmMode), harmV1Enable (s, pid::harmV1Enable),
+      harmEnable (s, pid::harmEnable), harmMode (s, pid::harmMode), harmKey (s, pid::harmKey), harmScale (s, pid::harmScale), harmV1Enable (s, pid::harmV1Enable),
       harmV1Interval (s, pid::harmV1Interval), harmV1Level (s, pid::harmV1Level), harmV1Pan (s, pid::harmV1Pan),
       harmV1Formant (s, pid::harmV1Formant), harmV2Enable (s, pid::harmV2Enable),
       harmV2Interval (s, pid::harmV2Interval), harmV2Level (s, pid::harmV2Level), harmV2Pan (s, pid::harmV2Pan),
@@ -134,6 +134,11 @@ float PitchModule::detectPitch() noexcept
 
 float PitchModule::quantiseMidi (float midi) const noexcept
 {
+    return quantiseMidiForKeyScale (midi, tuneKey.getIndex(), tuneScale.getIndex());
+}
+
+float PitchModule::quantiseMidiForKeyScale (float midi, int keyIndex, int scaleIndex) const noexcept
+{
     static constexpr int scales[8][12] = {
         { 0,1,2,3,4,5,6,7,8,9,10,11 },
         { 0,2,4,5,7,9,11,-1,-1,-1,-1,-1 },
@@ -145,8 +150,8 @@ float PitchModule::quantiseMidi (float midi) const noexcept
         { 0,2,4,5,7,9,10,-1,-1,-1,-1,-1 }
     };
 
-    const int key = tuneKey.getIndex();
-    const int scale = juce::jlimit (0, 7, tuneScale.getIndex());
+    const int key = juce::jlimit (0, 11, keyIndex);
+    const int scale = juce::jlimit (0, 7, scaleIndex);
     const int note = (int) std::lround (midi) - key;
     const int pitchClass = (note % 12 + 12) % 12;
     int best = pitchClass, distance = 13;
@@ -175,7 +180,7 @@ float PitchModule::harmonySemitones (int index, float midi) const noexcept
     const int semitones = intervals[juce::jlimit (0, 14, index)];
     if (harmMode.getIndex() == 1)
         return (float) semitones;
-    return quantiseMidi (midi + (float) semitones) - midi;
+    return quantiseMidiForKeyScale (midi + (float) semitones, harmKey.getIndex(), harmScale.getIndex()) - midi;
 }
 
 void PitchModule::process (juce::AudioBuffer<float>& buffer, const BlockContext&) noexcept
