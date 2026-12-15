@@ -27,6 +27,7 @@ private:
     };
     float detectPitch() noexcept;
     float quantiseMidi (float midi) const noexcept;
+    float quantiseMidiForKeyScale (float midi, int key, int scale) const noexcept;
     float harmonySemitones (int interval, float midi) const noexcept;
     ModuleId moduleId;
     double sampleRate = 44100.0;
@@ -38,7 +39,7 @@ private:
     float vibratoPhase = 0.0f;
     Shifter tuneShift, voice1, voice2;
     ParamRef tuneEnable,tuneKey,tuneScale,tuneRetuneSpeed,tuneAmount,tuneHumanize,tuneVibratoDepth,tuneVibratoRate,tuneVocalRange;
-    ParamRef harmEnable,harmMode,harmV1Enable,harmV1Interval,harmV1Level,harmV1Pan,harmV1Formant;
+    ParamRef harmEnable,harmMode,harmKey,harmScale,harmV1Enable,harmV1Interval,harmV1Level,harmV1Pan,harmV1Formant;
     ParamRef harmV2Enable,harmV2Interval,harmV2Level,harmV2Pan,harmV2Formant;
 };
 } // namespace vox
