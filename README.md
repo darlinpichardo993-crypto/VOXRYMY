@@ -2,16 +2,20 @@
 
 **YMY Audio Engineering** - JUCE 8 / C++20 / CMake - Windows x64 VST3 (target host: FL Studio 25).
 
-> **Development status: DSP implementation in progress.** The repository contains the Stage 0 plugin foundation and the first real tone-processing modules (Preamp, EQ, Saturation and Air). VOXY TUNE, VOXY HARMONY, Dynamics, De-Esser, Space, FX and Analyzer are not implemented yet. The latest DSP commits have not yet been built or verified on Windows. See DEVELOPMENT_STATUS.md before using or distributing any build.
+> **Development status: DSP prototypes integrated, not release-ready.** Preamp, EQ, Saturation, Air, Dynamics, De-Esser, Space and some FX processing have first-pass source implementations. VOXY TUNE, VOXY HARMONY and VOXY ANALYZER remain unimplemented. The recent DSP commits have not yet been compiled or validated in a DAW. Read DEVELOPMENT_STATUS.md for exact limitations.
 
-## Implemented source modules
+## First-pass DSP source
 
 - **VOXY PREAMP:** drive/character waveshaping and output trim.
-- **VOXY EQ:** high-pass, four parametric bell bands and low-pass.
-- **VOXY SATURATION:** tape-like and tube-like waveshaping with mix/output.
+- **VOXY EQ:** high-pass, four parametric bands and low-pass.
+- **VOXY SATURATION:** tanh/atan waveshaping with mix and output.
 - **VOXY AIR:** high-shelf air/presence/brightness.
+- **VOXY DYNAMICS:** simplified compressor, gate and transient shaping.
+- **VOXY DE-ESSER:** basic high-frequency detection and gain reduction.
+- **VOXY SPACE:** algorithmic reverb and tempo-aware delay.
+- **VOXY FX:** chorus and telephone/radio coloration.
 
-These are initial DSP implementations, not final production-grade modules. They still need parameter smoothing, deeper DSP tests, profiling and listening validation.
+These are first-pass algorithms, not final production-grade implementations. Some registered controls are not yet fully implemented. TUNE/HARMONY/ANALYZER are not yet functional. Do not treat this repository as a finished product.
 
 ## Build on Windows
 
@@ -25,14 +29,14 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-JUCE 8.0.12 and Catch2 3.7.1 are fetched by CMake. The expected VST3 bundle is build\\VOXYMY_artefacts\\Release\\VST3\\VOXYMY.vst3.
+JUCE 8.0.12 and Catch2 3.7.1 are fetched by CMake. Expected VST3 bundle: build\\VOXYMY_artefacts\\Release\\VST3\\VOXYMY.vst3.
 
 ## Install in FL Studio 25
 
-After a successful Windows build, install the VST3 bundle under C:\\Program Files\\Common Files\\VST3\\VOXYMY.vst3, then use **Options > Manage plugins > Find installed plugins**.
+Only after a successful build and validation, install the VST3 bundle under C:\\Program Files\\Common Files\\VST3\\VOXYMY.vst3, then use **Options > Manage plugins > Find installed plugins**.
 
-The GitHub Actions workflow .github/workflows/windows-build.yml is intended to build/test/package the Windows VST3 and Inno Setup installer. A workflow file being present does not mean a build or artifact has passed; check https://github.com/darlinpichardo993-crypto/VOXRYMY/actions.
+GitHub Actions workflow: https://github.com/darlinpichardo993-crypto/VOXRYMY/actions. A workflow file is not proof of a successful build or artifact.
 
 ## Licensing
 
-VOXYMY source is proprietary. JUCE is dual-licensed; distributing closed-source binaries requires a JUCE licence that permits the intended distribution. Check the current JUCE terms before release.
+JUCE is dual-licensed. Closed-source binary distribution requires a JUCE licence that permits the intended use. Check current JUCE terms before release.
