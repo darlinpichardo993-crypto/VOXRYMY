@@ -28,6 +28,8 @@ inline constexpr const char* tuneVocalRange     = "tune_vocal_range";
 // ----------------------------------------------------------- Voxy Harmony
 inline constexpr const char* harmEnable         = "harm_enable";
 inline constexpr const char* harmMode           = "harm_mode";
+inline constexpr const char* harmKey            = "harm_key";
+inline constexpr const char* harmScale          = "harm_scale";
 inline constexpr const char* harmV1Enable       = "harm_v1_enable";
 inline constexpr const char* harmV1Interval     = "harm_v1_interval";
 inline constexpr const char* harmV1Level        = "harm_v1_level";
