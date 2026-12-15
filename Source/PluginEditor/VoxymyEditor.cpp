@@ -153,7 +153,7 @@ void VoxymyEditor::timerCallback()
                               + juce::String (latencyMs, 2) + " ms",
                           juce::dontSendNotification);
 
-    footerLabel.setText (juce::String ("v") + kVersionString + "  -  Stage 0 foundation  -  DSP modules implemented: "
+    footerLabel.setText (juce::String ("v") + kVersionString + "  -  DSP modules integrated: "
                              + juce::String (processor.getModuleChain().countImplemented()) + " / "
                              + juce::String ((int) processor.getModuleChain().size()),
                          juce::dontSendNotification);
