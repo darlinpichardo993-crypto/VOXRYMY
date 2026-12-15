@@ -6,162 +6,172 @@
 
 namespace vox
 {
-/** Interactive APVTS-backed module browser. Every control is attached to the
-    processor parameter; this component contains no decorative/fake controls. */
 class ModuleControlPanel final : public juce::Component
 {
-public:
-    ModuleControlPanel (juce::AudioProcessor& owner, juce::AudioProcessorValueTreeState& state) : audioProcessor (owner), apvts (state)
+    struct ParameterControl final : juce::Component
     {
-        static const char* names[] = { "TUNE", "HARMONY", "PREAMP", "EQ", "DYNAMICS",
-            "DE-ESSER", "SATURATION", "AIR", "SPACE", "FX", "ANALYZER" };
-        for (int i = 0; i < 11; ++i)
+        ParameterControl (juce::AudioProcessorValueTreeState& state, juce::RangedAudioParameter& p)
+            : id (p.paramID.getParamID())
         {
-            auto b = std::make_unique<juce::TextButton> (names[i]);
-            b->setClickingTogglesState (true);
-            b->onClick = [this, i] { selectModule (i); };
-            addAndMakeVisible (*b);
-            moduleButtons.push_back (std::move (b));
-        }
-        viewport.setViewedComponent (&content, false);
-        viewport.setScrollBarsShown (true, false);
-        addAndMakeVisible (viewport);
-        selectModule (0);
-    }
-
-    void resized() override
-    {
-        auto area = getLocalBounds().reduced (8);
-        auto nav = area.removeFromLeft (112);
-        for (auto& b : moduleButtons)
-            b->setBounds (nav.removeFromTop (27).reduced (2, 1));
-        area.removeFromLeft (8);
-        viewport.setBounds (area);
-        const int columns = area.getWidth() >= 500 ? 3 : 2;
-        const int cellW = juce::jmax (1, area.getWidth() / columns);
-        const int cellH = 104;
-        const int rows = (int) (controls.size() + (size_t) columns - 1) / columns;
-        content.setSize (area.getWidth(), juce::jmax (area.getHeight(), rows * cellH));
-        for (size_t i = 0; i < controls.size(); ++i)
-        {
-            const int row = (int) i / columns;
-            const int col = (int) i % columns;
-            controls[i]->setBounds (col * cellW + 3, row * cellH + 3, cellW - 6, cellH - 6);
-        }
-    }
-
-    void paint (juce::Graphics& g) override
-    {
-        g.setColour (theme::navy800);
-        g.fillRoundedRectangle (getLocalBounds().toFloat(), 8.0f);
-        g.setColour (theme::border);
-        g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (0.5f), 8.0f, 1.0f);
-    }
-
-private:
-    struct Control final : juce::Component
-    {
-        Control (juce::AudioProcessorValueTreeState& state, juce::RangedAudioParameter& p)
-            : apvts (state), parameter (p), id (p.paramID.getParamID())
-        {
-            title.setText (p.getName (64), juce::dontSendNotification);
-            title.setColour (juce::Label::textColourId, theme::silverHi);
-            title.setFont (theme::font (12.0f, true));
-            addAndMakeVisible (title);
+            name.setText (p.getName (48), juce::dontSendNotification);
+            name.setColour (juce::Label::textColourId, theme::silverMid);
+            name.setFont (theme::font (11.0f, true));
+            addAndMakeVisible (name);
 
             if (dynamic_cast<juce::AudioParameterBool*> (&p) != nullptr)
             {
-                toggle.setButtonText (p.getName (32));
+                toggle.setButtonText ("ON");
                 addAndMakeVisible (toggle);
                 buttonAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (state, id, toggle);
             }
-            else if (dynamic_cast<juce::AudioParameterChoice*> (&p) != nullptr)
+            else if (auto* cp = dynamic_cast<juce::AudioParameterChoice*> (&p))
             {
-                if (auto* cp = dynamic_cast<juce::AudioParameterChoice*> (&p))
-                    for (int i = 0; i < cp->choices.size(); ++i)
-                        choice.addItem (cp->choices[i], i + 1);
-                addAndMakeVisible (choice);
-                choice.setColour (juce::ComboBox::backgroundColourId, theme::navy950);
-                choice.setColour (juce::ComboBox::textColourId, theme::silverHi);
-                choiceAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (state, id, choice);
+                for (int i = 0; i < cp->choices.size(); ++i) combo.addItem (cp->choices[i], i + 1);
+                combo.setColour (juce::ComboBox::backgroundColourId, theme::navy950);
+                combo.setColour (juce::ComboBox::textColourId, theme::silverHi);
+                addAndMakeVisible (combo);
+                comboAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (state, id, combo);
             }
             else
             {
-                slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-                slider.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f,
-                                            juce::MathConstants<float>::pi * 2.75f, true);
-                slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 76, 18);
+                slider.setSliderStyle (juce::Slider::LinearHorizontal);
+                slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 66, 19);
+                slider.setColour (juce::Slider::trackColourId, theme::accent);
+                slider.setColour (juce::Slider::thumbColourId, theme::silverHi);
                 slider.setColour (juce::Slider::textBoxTextColourId, theme::silverHi);
+                slider.setColour (juce::Slider::textBoxBackgroundColourId, theme::navy950);
                 addAndMakeVisible (slider);
                 sliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (state, id, slider);
             }
         }
-
         void resized() override
         {
-            auto r = getLocalBounds().reduced (5);
-            title.setBounds (r.removeFromTop (20));
-            if (buttonAttachment) toggle.setBounds (r.removeFromTop (38));
-            else if (choiceAttachment) choice.setBounds (r.removeFromTop (32).reduced (2, 2));
+            auto r = getLocalBounds().reduced (4, 2);
+            name.setBounds (r.removeFromLeft (104));
+            r.removeFromLeft (5);
+            if (buttonAttachment) toggle.setBounds (r.removeFromRight (54));
+            else if (comboAttachment) combo.setBounds (r);
             else slider.setBounds (r);
         }
-
-        juce::AudioProcessorValueTreeState& apvts;
-        juce::RangedAudioParameter& parameter;
         juce::String id;
-        juce::Label title;
+        juce::Label name;
         juce::Slider slider;
-        juce::ComboBox choice;
+        juce::ComboBox combo;
         juce::ToggleButton toggle;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> sliderAttachment;
-        std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> choiceAttachment;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> comboAttachment;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> buttonAttachment;
     };
 
-    static bool belongsTo (const juce::String& id, int module)
+    struct ModuleCard final : juce::Component
     {
-        switch (module)
+        ModuleCard (juce::AudioProcessor& processor, juce::AudioProcessorValueTreeState& state,
+                    juce::String titleText, juce::StringArray prefixes)
+            : titleText (std::move (titleText)), viewport(), content()
         {
-            case 0: return id.startsWith ("tune_");
-            case 1: return id.startsWith ("harm_");
-            case 2: return id.startsWith ("preamp_");
-            case 3: return id.startsWith ("eq_");
-            case 4: return id.startsWith ("dyn_") || id.startsWith ("comp_") || id.startsWith ("gate_") || id.startsWith ("trans_");
-            case 5: return id.startsWith ("deess_");
-            case 6: return id.startsWith ("sat_");
-            case 7: return id.startsWith ("air_");
-            case 8: return id.startsWith ("space_") || id.startsWith ("reverb_") || id.startsWith ("delay_") || id.startsWith ("duck_");
-            case 9: return id.startsWith ("fx_") || id.startsWith ("chorus_") || id.startsWith ("doubler_") || id.startsWith ("telephone_") || id.startsWith ("radio_") || id.startsWith ("formant_");
-            case 10: return id.startsWith ("analyzer_");
-            default: return false;
+            title.setText (this->titleText, juce::dontSendNotification);
+            title.setColour (juce::Label::textColourId, theme::silverHi);
+            title.setFont (theme::font (14.0f, true));
+            addAndMakeVisible (title);
+            viewport.setViewedComponent (&content, false);
+            viewport.setScrollBarsShown (true, false);
+            addAndMakeVisible (viewport);
+
+            for (auto* base : processor.getParameters())
+                if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (base))
+                {
+                    const auto pid = p->paramID.getParamID();
+                    bool match = false;
+                    for (const auto& prefix : prefixes)
+                        if (pid.startsWith (prefix)) { match = true; break; }
+                    if (match)
+                    {
+                        auto control = std::make_unique<ParameterControl> (state, *p);
+                        content.addAndMakeVisible (*control);
+                        controls.push_back (std::move (control));
+                    }
+                }
+        }
+        void resized() override
+        {
+            auto r = getLocalBounds().reduced (7);
+            title.setBounds (r.removeFromTop (24));
+            r.removeFromTop (3);
+            viewport.setBounds (r);
+            content.setSize (r.getWidth(), juce::jmax (r.getHeight(), (int) controls.size() * 29));
+            for (size_t i = 0; i < controls.size(); ++i)
+                controls[i]->setBounds (0, (int) i * 29, content.getWidth(), 29);
+        }
+        void paint (juce::Graphics& g) override
+        {
+            auto bounds = getLocalBounds().toFloat();
+            g.setColour (theme::navy800);
+            g.fillRoundedRectangle (bounds, 7.0f);
+            g.setColour (theme::border);
+            g.drawRoundedRectangle (bounds.reduced (0.5f), 7.0f, 1.0f);
+            g.setColour (theme::accent);
+            g.fillRoundedRectangle (juce::Rectangle<float> (8.0f, 8.0f, 3.0f, 13.0f), 1.5f);
+        }
+        juce::String titleText;
+        juce::Label title;
+        juce::Viewport viewport;
+        juce::Component content;
+        std::vector<std::unique_ptr<ParameterControl>> controls;
+    };
+
+public:
+    ModuleControlPanel (juce::AudioProcessor& processor, juce::AudioProcessorValueTreeState& state)
+    {
+        struct Spec { const char* title; const char* prefixes[6]; };
+        const Spec specs[] = {
+            { "VOXY TUNE",       { "tune_", nullptr } },
+            { "VOXY HARMONY",    { "harm_", nullptr } },
+            { "VOXY PREAMP",     { "preamp_", nullptr } },
+            { "VOXY EQ",         { "eq_", nullptr } },
+            { "VOXY DYNAMICS",   { "dyn_", "comp_", "gate_", "trans_", nullptr } },
+            { "VOXY DE-ESSER",   { "deess_", nullptr } },
+            { "VOXY SATURATION", { "sat_", nullptr } },
+            { "VOXY AIR",        { "air_", nullptr } },
+            { "VOXY SPACE",      { "space_", "reverb_", "delay_", "duck_", nullptr } },
+            { "VOXY FX",         { "fx_", "chorus_", "doubler_", "telephone_", "radio_", "formant_" } }
+        };
+        for (const auto& spec : specs)
+        {
+            juce::StringArray prefixes;
+            for (auto* prefix : spec.prefixes) { if (prefix == nullptr) break; prefixes.add (prefix); }
+            auto card = std::make_unique<ModuleCard> (processor, state, spec.title, prefixes);
+            addAndMakeVisible (*card);
+            cards.push_back (std::move (card));
+        }
+        viewport.setViewedComponent (&content, false);
+        viewport.setScrollBarsShown (true, true);
+        addAndMakeVisible (viewport);
+    }
+
+    void resized() override
+    {
+        viewport.setBounds (getLocalBounds().reduced (8));
+        const int gap = 9;
+        const int columns = getWidth() >= 900 ? 3 : 2;
+        const int cardW = (viewport.getWidth() - gap * (columns - 1)) / columns;
+        const int cardH = 205;
+        const int rows = (int) (cards.size() + (size_t) columns - 1) / columns;
+        content.setSize (viewport.getWidth(), rows * (cardH + gap));
+        for (size_t i = 0; i < cards.size(); ++i)
+        {
+            const int row = (int) i / columns;
+            const int col = (int) i % columns;
+            cards[i]->setBounds (col * (cardW + gap), row * (cardH + gap), cardW, cardH);
         }
     }
-
-    void selectModule (int index)
+    void paint (juce::Graphics& g) override
     {
-        selected = index;
-        for (int i = 0; i < (int) moduleButtons.size(); ++i)
-            moduleButtons[(size_t) i]->setToggleState (i == selected, juce::dontSendNotification);
-
-        controls.clear();
-        for (auto* base : audioProcessor.getParameters())
-            if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (base))
-                if (belongsTo (p->paramID.getParamID(), selected))
-                {
-                    auto c = std::make_unique<Control> (apvts, *p);
-                    content.addAndMakeVisible (*c);
-                    controls.push_back (std::move (c));
-                }
-        resized();
-        repaint();
+        g.setColour (theme::navy900);
+        g.fillRoundedRectangle (getLocalBounds().toFloat(), 9.0f);
     }
-
-    juce::AudioProcessor& audioProcessor;
-    juce::AudioProcessorValueTreeState& apvts;
+private:
     juce::Component content;
     juce::Viewport viewport;
-    std::vector<std::unique_ptr<juce::TextButton>> moduleButtons;
-    std::vector<std::unique_ptr<Control>> controls;
-    int selected = -1;
+    std::vector<std::unique_ptr<ModuleCard>> cards;
 };
 } // namespace vox
