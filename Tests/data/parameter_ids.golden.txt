@@ -71,7 +71,9 @@ global_input_gain
 global_latency_mode
 global_output_gain
 harm_enable
+harm_key
 harm_mode
+harm_scale
 harm_v1_enable
 harm_v1_formant
 harm_v1_interval
