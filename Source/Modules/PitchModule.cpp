@@ -13,8 +13,9 @@ float PitchModule::Shifter::process(float in,float ratio,float sr,float windowMs
     ring[write]=in;
     const float window=juce::jlimit(0.008f,0.040f,windowMs*0.001f)*sr;
     const float depth=juce::jmin(window*0.48f,(float)ring.size()*0.45f);
-    phase+=std::abs(ratio-1.0f)/(juce::jmax(1.0f,depth));
-    if(phase>=1.0f) phase-=std::floor(phase);
+    phase+=(1.0f-ratio)/(juce::jmax(1.0f,depth));
+    while(phase<0.0f) phase+=1.0f;
+    while(phase>=1.0f) phase-=1.0f;
     const float p1=phase, p2=std::fmod(phase+0.5f,1.0f);
     const float d1=juce::jlimit(2.0f,depth*2.0f,depth*(0.25f+0.75f*p1));
     const float d2=juce::jlimit(2.0f,depth*2.0f,depth*(0.25f+0.75f*p2));
