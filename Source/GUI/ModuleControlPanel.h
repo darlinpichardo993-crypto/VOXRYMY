@@ -32,12 +32,12 @@ public:
     void resized() override
     {
         auto area = getLocalBounds().reduced (8);
-        auto nav = area.removeFromTop (34);
-        const int buttonWidth = nav.getWidth() / (int) moduleButtons.size();
-        for (auto& b : moduleButtons) b->setBounds (nav.removeFromLeft (buttonWidth).reduced (1, 1));
-        area.removeFromTop (8);
+        auto nav = area.removeFromLeft (112);
+        for (auto& b : moduleButtons)
+            b->setBounds (nav.removeFromTop (27).reduced (2, 1));
+        area.removeFromLeft (8);
         viewport.setBounds (area);
-        const int columns = area.getWidth() >= 620 ? 3 : 2;
+        const int columns = area.getWidth() >= 500 ? 3 : 2;
         const int cellW = juce::jmax (1, area.getWidth() / columns);
         const int cellH = 104;
         const int rows = (int) (controls.size() + (size_t) columns - 1) / columns;
