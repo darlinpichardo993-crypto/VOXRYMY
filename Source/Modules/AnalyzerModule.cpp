@@ -12,7 +12,7 @@ void AnalyzerModule::prepare(const ProcessSetup&)
 }
 void AnalyzerModule::reset() noexcept
 {
- fftData.fill(0.0f);write=0;sinceFft=0;
+ fftData.fill(0.0f);audioRing.fill(0.0f);write=0;sinceFft=0;
  for(auto& b:bands)b.store(0.0f,std::memory_order_relaxed);
 }
 void AnalyzerModule::process(juce::AudioBuffer<float>& b,const BlockContext&) noexcept
@@ -22,14 +22,14 @@ void AnalyzerModule::process(juce::AudioBuffer<float>& b,const BlockContext&) no
  for(int i=0;i<b.getNumSamples();++i)
  {
   float x=0.0f;for(int c=0;c<channels;++c)x+=b.getSample(c,i)/(float)juce::jmax(1,channels);
-  fftData[(size_t)write]=x;write=(write+1)%fftSize;
+  audioRing[(size_t)write]=x;write=(write+1)%fftSize;
   if(++sinceFft>=256)
   {
    sinceFft=0;
    for(int n=0;n<fftSize;++n)
    {
     const int idx=(write+n)%fftSize;
-    fftData[(size_t)n]=fftData[(size_t)idx]*window[(size_t)n];
+    fftData[(size_t)n]=audioRing[(size_t)idx]*window[(size_t)n];
    }
    std::fill(fftData.begin()+fftSize,fftData.end(),0.0f);
    fft.performFrequencyOnlyForwardTransform(fftData.data());
