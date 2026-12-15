@@ -35,6 +35,7 @@ private:
     int analysisCount = 0;
     float detectedMidi = 60.0f;
     float smoothedMidi = 60.0f;
+    float vibratoPhase = 0.0f;
     Shifter tuneShift, voice1, voice2;
     ParamRef tuneEnable,tuneKey,tuneScale,tuneRetuneSpeed,tuneAmount,tuneHumanize,tuneVibratoDepth,tuneVibratoRate,tuneVocalRange;
     ParamRef harmEnable,harmMode,harmV1Enable,harmV1Interval,harmV1Level,harmV1Pan,harmV1Formant;
