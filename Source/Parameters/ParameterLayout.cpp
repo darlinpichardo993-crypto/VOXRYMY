@@ -96,6 +96,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         fill (*g,
               boolean (pid::harmEnable, "Harmony Enable", false),
               choice (pid::harmMode, "Harmony Mode", choices::harmonyModes(), 0),
+              choice (pid::harmKey, "Harmony Key", choices::keys(), 0),
+              choice (pid::harmScale, "Harmony Scale", choices::scales(), 0),
               boolean (pid::harmV1Enable, "Voice 1 Enable", false),
               choice (pid::harmV1Interval, "Voice 1 Interval", choices::harmonyIntervals(), 9),
               db (pid::harmV1Level, "Voice 1 Level", -60.0f, 6.0f, -6.0f),
