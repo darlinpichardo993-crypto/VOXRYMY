@@ -143,7 +143,7 @@ public:
             { "VOXY SATURATION", { "sat_", nullptr } },
             { "VOXY AIR",        { "air_", nullptr } },
             { "VOXY SPACE",      { "space_", "reverb_", "delay_", "duck_", nullptr } },
-            { "VOXY FX",         { "fx_", "chorus_", "doubler_", "telephone_", "radio_" } },
+            { "VOXY FX",         { "fx_", "chorus_", "doubler_", "telephone_", "radio_", "formant_" } },
             { "VOXY ANALYZER",   { "analyzer_", nullptr } }
         };
         for (const auto& spec : specs)
