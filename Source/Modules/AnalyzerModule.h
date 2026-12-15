@@ -22,6 +22,7 @@ private:
  static constexpr int order=11, fftSize=1<<order;
  juce::dsp::FFT fft{order};
  std::array<float,fftSize*2> fftData{};
+ std::array<float,fftSize> audioRing{};
  std::array<std::atomic<float>,kBands> bands{};
  std::array<float,fftSize> window{};
  int write=0, sinceFft=0;
