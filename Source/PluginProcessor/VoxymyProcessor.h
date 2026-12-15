@@ -36,7 +36,7 @@ public:
     bool acceptsMidi() const override  { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; } // reverb/delay tails arrive with Voxy Space (Stage 4)
+    double getTailLengthSeconds() const override { return 8.0; } // Conservative maximum for algorithmic Space tails.
 
     int getNumPrograms() override                     { return 1; }
     int getCurrentProgram() override                  { return 0; }
