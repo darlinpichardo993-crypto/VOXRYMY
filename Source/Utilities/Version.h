@@ -13,7 +13,7 @@ inline constexpr const char* kVersionString = VOXYMY_VERSION_STRING;
 /** Version hint attached to every parameter registered in the current release.
     Parameters added in later releases must use a higher hint so hosts
     (AU/VST3 version handling) can tell them apart. IDs are never renamed. */
-inline constexpr int kParameterVersion = 1;
+inline constexpr int kParameterVersion = 2;
 
 /** Version of the serialised state format (see Parameters/StateSerializer). */
 inline constexpr int kStateVersion = 1;
