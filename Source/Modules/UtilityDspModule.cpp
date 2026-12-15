@@ -163,8 +163,12 @@ void UtilityDspModule::process (juce::AudioBuffer<float>& b, const BlockContext&
     if(moduleId==ModuleId::Fx)
     {
         if(!fxEnable.getBool()) return;
-        const bool chorus=chorusEnable.getBool(), telephone=telephoneEnable.getBool(), radio=radioEnable.getBool();
+        const bool chorus=chorusEnable.getBool(), doubler=doublerEnable.getBool();
+        const bool telephone=telephoneEnable.getBool(), radio=radioEnable.getBool();
         const float rate=chorusRate.get(), depth=chorusDepth.get()*0.01f, cm=chorusMix.get()*0.01f;
+        const float width=juce::jlimit(0.0f,1.0f,doublerWidth.get()*0.01f);
+        const float detune=juce::jlimit(0.0f,30.0f,doublerDetune.get());
+        const float doublerWet=doublerMix.get()*0.01f;
         const float tm=telephoneAmount.get()*0.01f, rm=radioAmount.get()*0.01f;
         for(int i=0;i<samples;++i)
         {
@@ -178,6 +182,19 @@ void UtilityDspModule::process (juce::AudioBuffer<float>& b, const BlockContext&
                 const size_t rd=(delayWrite+cap-d)%cap;
                 const float wl=delayL[rd],wr=delayR[rd];
                 l+=(wl-l)*cm; r+=(wr-r)*cm;
+            }
+            if(doubler)
+            {
+                // Two short, slowly detuned taps create a controllable stereo double.
+                const float wobble=std::sin(lfoPhase)*detune*0.12f;
+                const int dL=juce::jlimit(1,(int)cap,(int)((14.0f+wobble)*sampleRate/1000.0f));
+                const int dR=juce::jlimit(1,(int)cap,(int)((17.0f-wobble)*sampleRate/1000.0f));
+                const float wetL=delayL[(delayWrite+cap-(size_t)dL)%cap];
+                const float wetR=delayR[(delayWrite+cap-(size_t)dR)%cap];
+                const float mid=(wetL+wetR)*0.5f;
+                const float side=(wetL-wetR)*0.5f*width;
+                l+=(mid+side-l)*doublerWet;
+                r+=(mid-side-r)*doublerWet;
             }
             if(telephone||radio)
             {
