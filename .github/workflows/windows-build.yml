@@ -1,0 +1,84 @@
+name: Windows VST3 build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    name: MSVC x64 - build, test and package
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set up CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DVOXYMY_BUILD_TESTS=ON
+
+      - name: Build plugin and tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Verify VST3 bundle exists
+        shell: pwsh
+        run: |
+          $plugin = Join-Path $PWD "build/VOXYMY_artefacts/Release/VST3/VOXYMY.vst3"
+          if (-not (Test-Path $plugin -PathType Container)) {
+            throw "Expected VST3 bundle was not produced: $plugin"
+          }
+          Get-ChildItem $plugin -Recurse | Select-Object FullName, Length
+
+      - name: Stage VST3 bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/staging | Out-Null
+          Copy-Item -Recurse -Force build/VOXYMY_artefacts/Release/VST3/VOXYMY.vst3 build/staging/VOXYMY.vst3
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc /DAppVersion=0.0.1 "/DStagingDir=$PWD\build\staging" Installer\VOXYMY.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          $installer = "build/installer/VOXYMY_Setup.exe"
+          if (-not (Test-Path $installer -PathType Leaf)) { throw "Installer was not created: $installer" }
+          Get-Item $installer | Select-Object FullName, Length
+
+      - name: Upload VST3 and installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: VOXYMY-Windows-x64-Release
+          path: |
+            build/staging/VOXYMY.vst3
+            build/installer/VOXYMY_Setup.exe
+          if-no-files-found: error
+          retention-days: 30
