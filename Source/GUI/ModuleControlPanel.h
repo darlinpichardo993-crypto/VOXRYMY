@@ -82,7 +82,7 @@ class ModuleControlPanel final : public juce::Component
             for (auto* base : processor.getParameters())
                 if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (base))
                 {
-                    const auto pid = p->paramID.getParamID();
+                    const auto pid = p->paramID;
                     bool match = false;
                     for (const auto& prefix : prefixes)
                         if (pid.startsWith (prefix)) { match = true; break; }
