@@ -1,3 +1,4 @@
+#include "Modules/AnalyzerModule.h"
 #include "PluginEditor/VoxymyEditor.h"
 #include "GUI/LogoMark.h"
 #include "GUI/Theme.h"
@@ -13,7 +14,8 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
       inputKnob  (p.apvts, pid::globalInputGain,  "INPUT",  " dB"),
       outputKnob (p.apvts, pid::globalOutputGain, "OUTPUT", " dB"),
       bypassAttachment (p.apvts, pid::globalBypass, bypassButton),
-      chainPanel (p.getModuleChain())
+      chainPanel (p.getModuleChain()),
+      analyzerView (dynamic_cast<const AnalyzerModule*> (p.getModuleChain().find (ModuleId::Analyzer)))
 {
     setLookAndFeel (&lookAndFeel);
 
@@ -26,6 +28,7 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
         addAndMakeVisible (m);
 
     addAndMakeVisible (chainPanel);
+    addAndMakeVisible (analyzerView);
 
     for (auto* l : { &latencyLabel, &footerLabel })
     {
@@ -121,6 +124,8 @@ void VoxymyEditor::resized()
 
     layoutColumn (left,  inputMeterL,  inputMeterR,  inputKnob);
     layoutColumn (right, outputMeterL, outputMeterR, outputKnob);
+    auto analyzerArea = area.removeFromBottom ((int) (82.0f * s));
+    analyzerView.setBounds (analyzerArea);
     chainPanel.setBounds (area);
 
     if (! constructing)
@@ -152,6 +157,8 @@ void VoxymyEditor::timerCallback()
     latencyLabel.setText ("REPORTED LATENCY  " + juce::String (latency) + " smp  /  "
                               + juce::String (latencyMs, 2) + " ms",
                           juce::dontSendNotification);
+
+    analyzerView.repaint();
 
     footerLabel.setText (juce::String ("v") + kVersionString + "  -  DSP modules integrated: "
                              + juce::String (processor.getModuleChain().countImplemented()) + " / "
