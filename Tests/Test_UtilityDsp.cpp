@@ -28,7 +28,8 @@ TEST_CASE ("VOXY DYNAMICS applies real gain reduction to sustained material", "[
     setParam (p, pid::compThreshold, 0.25f); // normalised minimum-to-maximum range
     setParam (p, pid::compRatio, 0.75f);
     juce::AudioBuffer<float> b (2, 4096);
-    for (int ch=0; ch<2; ++ch)\n        for (int i=0; i<b.getNumSamples(); ++i) b.setSample (ch, i, 0.8f);
+    for (int ch=0; ch<2; ++ch)
+        for (int i=0; i<b.getNumSamples(); ++i) b.setSample (ch, i, 0.8f);
     juce::MidiBuffer midi;
     p.processBlock (b,midi);
     REQUIRE (peakOf (b) < 0.8f);
