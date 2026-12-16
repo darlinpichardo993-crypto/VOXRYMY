@@ -37,7 +37,7 @@ class ModuleControlPanel final : public juce::Component
                 slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
                 slider.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f,
                                             juce::MathConstants<float>::pi * 2.75f, true);
-                slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 64, 17);
+                slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 56, 15);
                 slider.setColour (juce::Slider::trackColourId, theme::accent);
                 slider.setColour (juce::Slider::thumbColourId, theme::silverHi);
                 slider.setColour (juce::Slider::textBoxTextColourId, theme::silverHi);
@@ -50,7 +50,7 @@ class ModuleControlPanel final : public juce::Component
         {
             auto r = getLocalBounds().reduced (3, 2);
             name.setJustificationType (juce::Justification::centred);
-            name.setBounds (r.removeFromTop (23));
+            name.setBounds (r.removeFromTop (18));
             if (buttonAttachment) toggle.setBounds (r.reduced (5, 8));
             else if (comboAttachment) combo.setBounds (r.reduced (2, 9));
             else slider.setBounds (r.reduced (2, 0));
@@ -100,9 +100,9 @@ class ModuleControlPanel final : public juce::Component
             title.setBounds (r.removeFromTop (24));
             r.removeFromTop (3);
             viewport.setBounds (r);
-            const int columns = 3;
+            const int columns = 4;
             const int cellW = juce::jmax (1, r.getWidth() / columns);
-            const int cellH = 76;
+            const int cellH = 56;
             const int rows = (int) (controls.size() + 2) / columns;
             content.setSize (r.getWidth(), juce::jmax (r.getHeight(), rows * cellH));
             for (size_t i = 0; i < controls.size(); ++i)
@@ -163,9 +163,9 @@ public:
     {
         viewport.setBounds (getLocalBounds().reduced (8));
         const int gap = 9;
-        const int columns = getWidth() >= 1100 ? 4 : (getWidth() >= 760 ? 3 : 2);
+        const int columns = getWidth() >= 1400 ? 4 : (getWidth() >= 900 ? 3 : 2);
         const int cardW = (viewport.getWidth() - gap * (columns - 1)) / columns;
-        const int cardH = 205;
+        const int cardH = 265;
         const int rows = (int) (cards.size() + (size_t) columns - 1) / columns;
         content.setSize (viewport.getWidth(), rows * (cardH + gap));
         for (size_t i = 0; i < cards.size(); ++i)
