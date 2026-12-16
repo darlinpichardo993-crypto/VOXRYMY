@@ -39,7 +39,7 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
     latencyLabel.setJustificationType (juce::Justification::centredRight);
     footerLabel.setJustificationType (juce::Justification::centredLeft);
 
-    constrainer.setSizeLimits (820, 600, 1800, 1300);
+    constrainer.setSizeLimits (820, 575, 1800, 1300);
     setConstrainer (&constrainer);
     setResizable (true, true);
 
