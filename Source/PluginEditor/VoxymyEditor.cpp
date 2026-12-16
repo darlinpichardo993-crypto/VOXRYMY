@@ -45,7 +45,7 @@ VoxymyEditor::VoxymyEditor (VoxymyProcessor& p)
 
     const int w = (int) processor.apvts.state.getProperty (state::kPropUiWidth, kDefaultWidth);
     const int h = (int) processor.apvts.state.getProperty (state::kPropUiHeight, kDefaultHeight);
-    setSize (juce::jlimit (820, 1800, w), juce::jlimit (600, 1300, h));
+    setSize (juce::jlimit (820, 1800, w), juce::jlimit (575, 1300, h));
 
     constructing = false;
     timerCallback();
