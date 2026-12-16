@@ -72,7 +72,8 @@ void PitchModule::prepare (const ProcessSetup& s)
     sampleRate = s.sampleRate;
     analysis.assign (4096, 0.0f);
     const size_t capacity = (size_t) (sampleRate * 0.12) + 16;
-    tuneShift.ring.assign (capacity, 0.0f);
+    for (auto& shifter : tuneShift)
+        shifter.ring.assign (capacity, 0.0f);
     voice1.ring.assign (capacity, 0.0f);
     voice2.ring.assign (capacity, 0.0f);
     reset();
@@ -83,7 +84,8 @@ void PitchModule::reset() noexcept
     std::fill (analysis.begin(), analysis.end(), 0.0f);
     analysisWrite = 0;
     analysisCount = 0;
-    tuneShift.reset();
+    for (auto& shifter : tuneShift)
+        shifter.reset();
     voice1.reset();
     voice2.reset();
     detectedMidi = smoothedMidi = 60.0f;
@@ -223,7 +225,7 @@ void PitchModule::process (juce::AudioBuffer<float>& buffer, const BlockContext&
             for (int ch = 0; ch < channels; ++ch)
             {
                 const float dry = buffer.getSample (ch, i);
-                const float wet = tuneShift.process (dry, modulatedRatio, (float) sampleRate, 24.0f);
+                const float wet = tuneShift[(size_t) ch].process (dry, modulatedRatio, (float) sampleRate, 24.0f);
                 buffer.setSample (ch, i, dry + (wet - dry) * amount);
             }
             vibratoPhase += 2.0f * pi * tuneVibratoRate.get() / (float) sampleRate;
