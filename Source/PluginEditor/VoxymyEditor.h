@@ -22,8 +22,8 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    static constexpr int kDefaultWidth = 1200;
-    static constexpr int kDefaultHeight = 850;
+    static constexpr int kDefaultWidth = 1800;
+    static constexpr int kDefaultHeight = 1100;
 
 private:
     void timerCallback() override;
